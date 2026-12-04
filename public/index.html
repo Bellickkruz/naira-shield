@@ -3,148 +3,254 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Naira Shield · an AI agent that saves your naira into dollars, safely</title>
+<title>Naira Shield · your naira, shielded</title>
 <meta name="description" content="A guarded AI savings agent on Hedera: it buys dollars with your naira on a plan, checks every move, and logs every decision on-chain.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #F6F4EE; --card: #FFFFFF; --ink: #13221B; --mute: #5E6B64; --line: #E3E0D6;
-    --green: #0A6B42; --green-2: #0E8A55; --green-soft: #E3F1E9;
-    --amber: #A35F00; --amber-soft: #FBEFD9; --red: #B3261E; --red-soft: #FBE4E2;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --paper: #EFECE4; --paper-2: #E7E3D8; --card: #FBFAF6; --ink: #111612; --mute: #69716B; --line: #DCD8CC;
+    --night: #070B09; --night-2: #0E1512;
+    --g: #1FD17A; --g-deep: #0A6B42; --g-soft: #DDF3E6;
+    --amber: #F2A53A; --amber-ink: #8A5300; --amber-soft: #FBEBD0; --red: #E5484D; --red-ink: #A11F24; --red-soft: #F9DEDD;
+    --serif: "Instrument Serif", Georgia, serif; --sans: Inter, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  a { color: var(--green); }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .mark { width: 40px; height: 40px; border-radius: 11px; background: var(--green); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px; }
-  h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
-  .sub { color: var(--mute); font-size: 13px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-size: 12.5px; color: var(--mute); }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-2); }
-  .grid { display: grid; gap: 14px; }
-  .stats { grid-template-columns: repeat(4, 1fr); margin-bottom: 14px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
-  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin-bottom: 6px; }
-  .big { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
-  .small { font-size: 13px; color: var(--mute); }
-  .bar { height: 8px; background: #EEEBE2; border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
-  .bar > i { display: block; height: 100%; background: var(--green); width: 0; transition: width .4s; }
-  .cols { grid-template-columns: 1.55fr 1fr; align-items: start; }
-  h2 { font-size: 15px; margin: 0 0 12px; }
-  .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
-  .row:first-of-type { border-top: 0; }
-  .row b { font-weight: 600; }
-  button { font: inherit; border-radius: 10px; border: 1px solid transparent; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+  html { background: var(--paper); }
+  body { margin: 0; color: var(--ink); font: 15px/1.5 var(--sans); background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(31,209,122,.10), transparent 60%), var(--paper); }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .35; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  a { color: inherit; }
+  .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 18px 20px 70px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 4px 18px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--night); color: var(--g); display: grid; place-items: center; font-family: var(--serif); font-size: 21px; box-shadow: 0 0 0 1px #1d2a23, 0 6px 16px -6px rgba(31,209,122,.6); }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.6); border: 1px solid var(--line); font-size: 12.5px; color: var(--mute); backdrop-filter: blur(6px); }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .live { width: 7px; height: 7px; border-radius: 50%; background: var(--g); animation: ping 2s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(31,209,122,.6); } 70%, 100% { box-shadow: 0 0 0 7px rgba(31,209,122,0); } }
+
+  .hero { position: relative; overflow: hidden; border-radius: 26px; background: var(--night); color: #E9EFEA; min-height: 480px;
+    display: grid; grid-template-columns: 1.05fr 1fr; box-shadow: 0 30px 60px -30px rgba(0,0,0,.55), 0 0 0 1px #121a16; }
+  .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(600px 380px at 75% 50%, rgba(31,209,122,.13), transparent 70%); }
+  .hero-l { position: relative; z-index: 2; padding: 44px 44px 36px; display: flex; flex-direction: column; }
+  .eyebrow { font: 500 11.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #7E9A8A; display: flex; gap: 10px; align-items: center; }
+  .eyebrow i { width: 22px; height: 1px; background: #3B5145; }
+  h1 { font: 400 clamp(54px, 7vw, 92px)/.92 var(--serif); letter-spacing: -.02em; margin: 22px 0 18px; color: #F3F6F2; }
+  h1 em { color: var(--g); font-style: italic; }
+  .lede { color: #9AABA1; max-width: 440px; font-size: 15.5px; margin: 0 0 26px; }
+  .cta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; cursor: pointer; border: 0; }
   button:disabled { opacity: .55; cursor: wait; }
-  .btn { background: var(--green); color: #fff; }
-  .btn:hover:not(:disabled) { background: var(--green-2); }
-  .ghost { background: var(--card); border-color: var(--line); color: var(--ink); }
-  .danger { background: var(--card); border-color: #E9B9B5; color: var(--red); }
-  .runbox { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .msg { font-size: 13.5px; color: var(--mute); }
-  .entry { border-top: 1px solid var(--line); padding: 14px 0; }
-  .entry:first-child { border-top: 0; padding-top: 2px; }
+  .gloss { position: relative; padding: 13px 22px 13px 14px; border-radius: 99px; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(180deg, #2B332E, #0C100E); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 1px #000, 0 10px 24px -8px rgba(31,209,122,.55), 0 2px 0 0 rgba(31,209,122,.75); transition: transform .15s; }
+  .gloss:hover:not(:disabled) { transform: translateY(-1px); }
+  .gloss .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--g); color: #04130B; font-size: 12px; }
+  .ghost { padding: 12px 18px; border-radius: 99px; color: #CFE0D6; background: transparent; box-shadow: inset 0 0 0 1px #2A3830; text-decoration: none; font-weight: 500; font-size: 14px; }
+  .ghost:hover { box-shadow: inset 0 0 0 1px #4C6457; }
+  .runmsg { margin-top: 14px; font: 400 12.5px/1.45 var(--mono); color: #8FB6A0; min-height: 18px; }
+  .hero-foot { margin-top: auto; padding-top: 30px; display: flex; gap: 30px; flex-wrap: wrap; font: 400 11.5px/1.4 var(--mono); color: #6C8577; }
+  .hero-foot b { display: block; color: #DDE8E1; font: 400 24px/1.1 var(--serif); margin-top: 4px; }
+  .hero-r { position: relative; z-index: 1; }
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ticker { position: absolute; z-index: 3; right: 28px; bottom: 26px; text-align: right; }
+  .ticker .lab { color: #6F8B7C; }
+  .ticker .num { font: 400 58px/1 var(--serif); color: #F3F6F2; letter-spacing: -.01em; margin-top: 8px; }
+  .ticker .num small { font-size: 24px; color: #7E9A8A; }
+  .ticker .chg { font: 500 12px/1 var(--mono); margin-top: 8px; }
+  .up { color: var(--g); } .down { color: #FF8A8E; }
+
+  .lab { font: 500 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .stats { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; box-shadow: 0 1px 0 #fff inset, 0 14px 30px -22px rgba(17,22,18,.35); }
+  .display { font: 400 66px/1 var(--serif); letter-spacing: -.02em; margin: 16px 0 6px; }
+  .sub { font-size: 13px; color: var(--mute); }
+  .weekwrap { display: flex; gap: 18px; align-items: center; margin-top: 12px; }
+  .ring { width: 92px; height: 92px; flex: none; }
+  .ring circle { fill: none; stroke-width: 9; }
+  .ring .bg { stroke: var(--paper-2); } .ring .fg { stroke: var(--g-deep); stroke-linecap: round; transition: stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1); transform: rotate(-90deg); transform-origin: 50% 50%; }
+  .ring text { font: 400 22px var(--serif); fill: var(--ink); }
+  .mid { font: 400 36px/1 var(--serif); }
+  .src { display: grid; gap: 10px; margin-top: 16px; }
+  .srow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; }
+  .srow span { font-size: 13px; color: var(--mute); }
+  .srow b { font: 400 25px/1 var(--serif); }
+  .spread { height: 38px; position: relative; margin-top: 6px; border-top: 1px dashed var(--line); }
+  .spread i { position: absolute; top: 8px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; box-shadow: 0 0 0 3px var(--card); }
+  .spread em { position: absolute; top: 24px; transform: translateX(-50%); font: 500 9.5px/1 var(--mono); color: var(--mute); font-style: normal; white-space: nowrap; }
+
+  .shield { background: var(--night-2); color: #DDE8E1; border-radius: 22px; padding: 26px 26px 28px; box-shadow: 0 0 0 1px #16211b, 0 20px 40px -26px rgba(0,0,0,.6); }
+  .shead { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .shead h2 { font: 400 34px/1 var(--serif); margin: 0; color: #F3F6F2; } .shead h2 em { color: var(--g); }
+  .shead .lab { color: #6C8577; }
+  .pipe { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 26px; }
+  .pipe::before { content: ""; position: absolute; left: 8.3%; right: 8.3%; top: 21px; height: 2px; background: #22302A; }
+  .pipe .flow { position: absolute; left: 8.3%; top: 21px; height: 2px; width: 0; background: linear-gradient(90deg, var(--g), #8CF5BF); box-shadow: 0 0 12px var(--g); transition: width 1.4s cubic-bezier(.3,.7,.2,1); }
+  .step { position: relative; text-align: center; padding: 0 4px; }
+  .node { width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: #0B110E; box-shadow: inset 0 0 0 1.5px #2A3A31; font: 500 13px var(--mono); color: #5E7769; transition: all .4s; position: relative; z-index: 1; }
+  .step.ok .node { background: #0E2A1C; box-shadow: inset 0 0 0 1.5px var(--g), 0 0 22px -4px var(--g); color: var(--g); }
+  .step.cut .node, .step.wait .node { background: #2A1F0C; box-shadow: inset 0 0 0 1.5px var(--amber), 0 0 22px -4px var(--amber); color: var(--amber); }
+  .step.no .node { background: #2C1112; box-shadow: inset 0 0 0 1.5px var(--red), 0 0 22px -4px var(--red); color: var(--red); }
+  .step .t { font-size: 13px; font-weight: 600; color: #E3ECE6; }
+  .step .d { font-size: 12px; color: #7D9488; margin-top: 3px; line-height: 1.35; }
+
+  .cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-top: 14px; align-items: start; }
+  .stack { display: grid; gap: 14px; }
+  h3 { font: 400 32px/1 var(--serif); margin: 0; letter-spacing: -.01em; } h3 em { color: var(--g-deep); }
+  .chead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .chead a { font: 500 11.5px var(--mono); color: var(--mute); text-decoration: none; } .chead a:hover { color: var(--ink); }
+
+  .pending { position: relative; border-radius: 22px; padding: 22px 24px; background: linear-gradient(180deg, #FFF8EA, #FDF1DA); border: 1px solid #EED3A3; box-shadow: 0 0 0 4px rgba(242,165,58,.12), 0 18px 40px -24px rgba(138,83,0,.6); }
+  .pending .lab { color: var(--amber-ink); display: flex; gap: 8px; align-items: center; }
+  .pending .lab i { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: ping2 1.6s infinite; }
+  @keyframes ping2 { 0% { box-shadow: 0 0 0 0 rgba(242,165,58,.6); } 70%, 100% { box-shadow: 0 0 0 7px rgba(242,165,58,0); } }
+  .pbig { font: 400 46px/1.02 var(--serif); margin: 12px 0 8px; letter-spacing: -.01em; }
+  .pbig em { color: var(--amber-ink); }
+  .why { font-size: 14px; margin: 6px 0 10px; color: #33403A; }
+  .pin { width: 120px; padding: 12px 14px; border: 1px solid #E2C894; border-radius: 99px; font: 500 15px var(--mono); letter-spacing: .3em; background: #fff; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  .approve { padding: 12px 22px; border-radius: 99px; color: #fff; font-weight: 600; background: linear-gradient(180deg, #13814F, #0A5E39); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 18px -8px rgba(10,107,66,.8); }
+  .reject { padding: 12px 20px; border-radius: 99px; color: var(--red-ink); font-weight: 600; background: #fff; box-shadow: inset 0 0 0 1px #EBC3C1; }
+  .msg { font: 400 12.5px/1.4 var(--mono); color: var(--amber-ink); }
+
+  .entry { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .entry:first-child { border-top: 0; padding-top: 4px; }
+  .seq { font: 500 11px var(--mono); color: var(--mute); padding-top: 4px; }
+  .seq b { display: block; font: 400 28px/1 var(--serif); color: var(--ink); }
   .ehead { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-  .what { font-weight: 650; }
-  .when { font-size: 12.5px; color: var(--mute); }
-  .why { margin: 6px 0 8px; font-size: 14px; }
+  .what { font: 400 27px/1.1 var(--serif); letter-spacing: -.01em; }
+  .when { font: 400 11.5px/1.5 var(--mono); color: var(--mute); margin-top: 3px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--green-soft); color: var(--green); }
-  .chip.no { background: var(--red-soft); color: var(--red); }
-  .chip.wait { background: var(--amber-soft); color: var(--amber); }
-  .status { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; text-transform: uppercase; letter-spacing: .04em; }
-  .s-executed { background: var(--green-soft); color: var(--green); }
-  .s-awaiting_approval { background: var(--amber-soft); color: var(--amber); }
-  .s-blocked, .s-rejected { background: var(--red-soft); color: var(--red); }
-  .s-held, .s-expired { background: #EEEBE2; color: var(--mute); }
-  .links { margin-top: 8px; font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; }
-  .pending { border: 1.5px solid #E9C98F; background: #FFFBF2; }
-  .pin { width: 110px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; letter-spacing: .2em; }
-  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .chip { font: 500 11px/1 var(--mono); padding: 6px 9px; border-radius: 99px; background: var(--g-soft); color: var(--g-deep); }
+  .chip.no { background: var(--red-soft); color: var(--red-ink); }
+  .chip.wait { background: var(--amber-soft); color: var(--amber-ink); }
+  .status { font: 600 10.5px/1 var(--mono); padding: 6px 10px; border-radius: 99px; text-transform: uppercase; letter-spacing: .08em; }
+  .s-executed { background: var(--ink); color: var(--g); }
+  .s-awaiting_approval { background: var(--amber-soft); color: var(--amber-ink); }
+  .s-blocked, .s-rejected { background: var(--red-soft); color: var(--red-ink); }
+  .s-held, .s-expired { background: var(--paper-2); color: var(--mute); }
+  .links { margin-top: 10px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .links a { font: 500 11.5px var(--mono); color: var(--g-deep); text-decoration: none; border-bottom: 1px solid rgba(10,107,66,.25); }
+  .links a:hover { border-color: var(--g-deep); }
   .empty { color: var(--mute); font-size: 14px; }
-  .how ol { margin: 0; padding-left: 18px; font-size: 13.5px; }
-  .how li { margin: 4px 0; }
-  footer { margin-top: 26px; font-size: 12.5px; color: var(--mute); display: flex; gap: 16px; flex-wrap: wrap; }
-  .skel { color: transparent; background: #EEEBE2; border-radius: 6px; }
-  @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; } }
+
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .row:first-child { border-top: 0; }
+  .row span { color: var(--mute); }
+  .row b { font: 400 22px/1 var(--serif); }
+  .note { font-size: 13px; color: var(--mute); margin: 14px 0 0; }
+
+  footer { margin-top: 26px; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; font: 400 11.5px/1.6 var(--mono); color: var(--mute); }
+  footer .fl { display: flex; gap: 16px; flex-wrap: wrap; }
+  footer a { text-decoration: none; border-bottom: 1px solid var(--line); }
+
+  .reveal { opacity: 0; transform: translateY(12px); animation: rise .8s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; } .hero-r { height: 320px; } .hero-l { padding: 32px 26px 10px; }
+    .stats, .cols { grid-template-columns: 1fr; } .pipe { grid-template-columns: repeat(3, 1fr); row-gap: 22px; } .pipe::before, .pipe .flow { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .reveal { animation: none; opacity: 1; transform: none; } .live, .pending .lab i { animation: none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="brand">
-      <div class="mark">₦</div>
-      <div>
-        <h1>Naira Shield</h1>
-        <div class="sub">An AI agent that turns naira into dollars on a plan, and checks every move before it spends.</div>
+  <div class="top">
+    <div class="brand"><div class="mark">₦</div>Naira Shield</div>
+    <div class="pills">
+      <span class="pill">agent <b id="agentName">nairashield.eth</b></span>
+      <span class="pill"><span class="live"></span>Hedera testnet · live</span>
+    </div>
+  </div>
+
+  <section class="hero reveal">
+    <div class="hero-l">
+      <div class="eyebrow"><i></i>Smart DCA agent · guarded · on-chain</div>
+      <h1>Your naira,<br><em>shielded.</em></h1>
+      <p class="lede">An AI agent that turns naira into dollars on a plan. It checks every move against five guards, waits for you on the big ones, and writes everything to Hedera.</p>
+      <div class="cta">
+        <button class="gloss" id="runBtn"><span class="ic">▶</span>Run agent now</button>
+        <a class="ghost" id="topicLink" target="_blank" rel="noopener">On-chain log ↗</a>
+      </div>
+      <div class="runmsg" id="runMsg">It also runs on its own every morning.</div>
+      <div class="hero-foot">
+        <div>saved<b id="heroSaved">—</b></div>
+        <div>decisions logged<b id="heroCount">—</b></div>
+        <div>last buy<b id="heroLast">—</b></div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <span class="pill" id="agentName">nairashield.eth</span>
-      <span class="pill"><span class="dot"></span>Hedera testnet</span>
+    <div class="hero-r">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="ticker">
+        <div class="lab">₦ per $ · CoinGecko</div>
+        <div class="num" id="rate">—</div>
+        <div class="chg" id="rateSub">&nbsp;</div>
+      </div>
     </div>
-  </header>
-
-  <section class="grid stats">
-    <div class="card"><div class="label">Saved in dollars</div><div class="big" id="saved">…</div><div class="small" id="savedSub">&nbsp;</div></div>
-    <div class="card"><div class="label">This week</div><div class="big" id="week">…</div><div class="bar"><i id="weekBar"></i></div><div class="small" id="weekSub">&nbsp;</div></div>
-    <div class="card"><div class="label">Naira rate now</div><div class="big" id="rate">…</div><div class="small" id="rateSub">&nbsp;</div></div>
-    <div class="card"><div class="label">Rate checks</div><div class="row"><span>Uniswap (cNGN, Base)</span><b id="uni">…</b></div><div class="row"><span>Shield pool</span><b id="pool">…</b></div></div>
   </section>
 
-  <section class="grid cols">
-    <div class="grid">
-      <div class="card pending" id="pendingCard" hidden>
-        <div class="label" style="color:var(--amber)">Waiting for you</div>
+  <section class="stats">
+    <div class="card reveal" style="animation-delay:.08s">
+      <div class="lab">Saved in dollars</div>
+      <div class="display" id="saved">—</div>
+      <div class="sub" id="savedSub">&nbsp;</div>
+    </div>
+    <div class="card reveal" style="animation-delay:.14s">
+      <div class="lab">This week's budget</div>
+      <div class="weekwrap">
+        <svg class="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="40"/><circle class="fg" id="ring" cx="50" cy="50" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"/><text id="ringPct" x="50" y="58" text-anchor="middle">0%</text></svg>
+        <div><div class="mid" id="week">—</div><div class="sub" id="weekSub">&nbsp;</div></div>
+      </div>
+    </div>
+    <div class="card reveal" style="animation-delay:.2s">
+      <div class="lab">Do the prices agree?</div>
+      <div class="src">
+        <div class="srow"><span>Uniswap · cNGN on Base</span><b id="uni">—</b></div>
+        <div class="srow"><span>Shield pool · Hedera</span><b id="pool">—</b></div>
+        <div class="spread" id="spread"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shield reveal" style="animation-delay:.26s">
+    <div class="shead">
+      <h2>Every move passes <em>the shield.</em></h2>
+      <span class="lab" id="shieldFor">latest decision</span>
+    </div>
+    <div class="pipe" id="pipe"><div class="flow" id="flow"></div></div>
+  </section>
+
+  <section class="cols">
+    <div class="stack">
+      <div class="pending reveal" id="pendingCard" hidden>
+        <div class="lab"><i></i>Waiting for you</div>
         <div id="pendingBody"></div>
       </div>
-
-      <div class="card">
-        <div class="ehead" style="margin-bottom:10px">
-          <h2 style="margin:0">Decision log</h2>
-          <a class="small" id="topicLink" target="_blank" rel="noopener">Every entry is on Hedera Consensus Service ↗</a>
-        </div>
+      <div class="card reveal" style="animation-delay:.3s">
+        <div class="chead"><h3>Decision <em>log</em></h3><a id="topicLink2" target="_blank" rel="noopener">Hedera Consensus Service ↗</a></div>
         <div id="log"><p class="empty">Loading…</p></div>
       </div>
     </div>
-
-    <div class="grid">
-      <div class="card">
-        <h2>Run the agent</h2>
-        <div class="runbox">
-          <button class="btn" id="runBtn">Run agent now</button>
-          <span class="msg" id="runMsg">It also runs on its own every day.</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>The plan</h2>
+    <div class="stack">
+      <div class="card reveal" style="animation-delay:.34s">
+        <div class="chead"><h3>The <em>plan</em></h3></div>
         <div id="plan"></div>
-      </div>
-
-      <div class="card how">
-        <h2>How every move is checked</h2>
-        <ol>
-          <li><b>The AI reads the market</b>: today's naira rate, the 24-hour move, the 7-day average and how jumpy it is, then picks buy or hold and an amount.</li>
-          <li><b>Weekly budget</b>: never spends more than the week allows.</li>
-          <li><b>Per-move cap</b>: cuts any single buy down to the cap.</li>
-          <li><b>Sources agree</b>: CoinGecko and Uniswap must be within 8% of each other, or it stops.</li>
-          <li><b>Fair price</b>: the pool quote can't be more than the set % worse than the market.</li>
-          <li><b>Your approval</b>: large moves wait for your PIN.</li>
-          <li><b>On the record</b>: every decision, check and swap is written to Hedera.</li>
-        </ol>
+        <p class="note">The agent can't change these. Only the saver can.</p>
       </div>
     </div>
   </section>
 
   <footer>
-    <a id="accLink" target="_blank" rel="noopener">Agent account ↗</a>
-    <a id="poolLink" target="_blank" rel="noopener">Pool contract ↗</a>
-    <a id="ngnLink" target="_blank" rel="noopener">tNGN token ↗</a>
-    <a id="usdcLink" target="_blank" rel="noopener">tUSDC token ↗</a>
-    <span>Test tokens on Hedera testnet. Live rates from CoinGecko and the Uniswap Trading API. Not financial advice.</span>
+    <span>Test tokens on Hedera testnet · live rates from CoinGecko and the Uniswap Trading API · not financial advice</span>
+    <div class="fl">
+      <a id="accLink" target="_blank" rel="noopener">Agent account ↗</a>
+      <a id="poolLink" target="_blank" rel="noopener">Pool contract ↗</a>
+      <a id="ngnLink" target="_blank" rel="noopener">tNGN ↗</a>
+      <a id="usdcLink" target="_blank" rel="noopener">tUSDC ↗</a>
+    </div>
   </footer>
 </div>
 
@@ -160,94 +266,148 @@ const ago = (d) => {
   if (s < 60) return "just now";
   if (s < 3600) return Math.floor(s / 60) + " min ago";
   if (s < 86400) return Math.floor(s / 3600) + " h ago";
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 };
 const STATUS = { executed: "Bought", awaiting_approval: "Needs you", blocked: "Blocked", held: "Held", rejected: "Rejected", expired: "Expired" };
 const CHECK_NAMES = { "weekly budget": "Weekly budget", "per-move cap": "Per-move cap", "sources agree": "Sources agree", "fair price": "Fair price", "human approval": "Your approval", ai: "AI held" };
-let S = null;
-// Hedera tx id "0.0.x@sec.nanos" -> HashScan form "0.0.x-sec-nanos"
+const STEPS = [
+  ["ai", "AI reads the market", "rate, 24h move, 7-day avg, volatility"],
+  ["weekly budget", "Weekly budget", "never past the week's limit"],
+  ["per-move cap", "Per-move cap", "cuts any buy down to the cap"],
+  ["sources agree", "Sources agree", "CoinGecko vs Uniswap within 8%"],
+  ["fair price", "Fair price", "pool quote close to market"],
+  ["human approval", "Your approval", "big moves wait for your PIN"],
+];
+let S = null, pulse = 0;
 const txLink = (tx) => S.links.hashscan + "/transaction/" + String(tx).replace("@", "-").replace(/\.(\d+)$/, "-$1");
 const msgLink = (ts) => S.links.hashscan + "/transaction/" + ts;
 function link(text, href) { const a = el("a", null, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function countTo(node, to, fmt) {
+  const from = node._v ?? 0; node._v = to;
+  if (still || from === to) { node.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 1000;
+  const tick = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); node.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+function checkState(c, outcome) {
+  if (!c) return "";
+  if (c.ok) return "ok";
+  if (c.r === "per-move cap") return "cut";
+  if (c.r === "human approval") return outcome === "executed" ? "ok" : outcome === "rejected" ? "no" : "wait";
+  return "no";
+}
 
 function chips(e, outcome) {
   const box = el("div", "chips");
   for (const c of e.g || []) {
-    let cls = c.ok ? "chip" : "chip no", mark = c.ok ? "✓ " : "✕ ";
-    if (c.r === "per-move cap" && !c.ok) { cls = "chip wait"; mark = "✂ "; }
-    if (c.r === "human approval" && !c.ok) {
-      if (outcome === "executed") { cls = "chip"; mark = "✓ "; }
-      else if (outcome === "rejected") { cls = "chip no"; mark = "✕ "; }
-      else { cls = "chip wait"; mark = "⏳ "; }
-    }
+    const st = checkState(c, outcome);
+    const cls = st === "ok" ? "chip" : st === "no" ? "chip no" : "chip wait";
+    const mark = st === "ok" ? "✓ " : st === "no" ? "✕ " : st === "cut" ? "✂ " : "⏳ ";
     box.append(el("span", cls, mark + (CHECK_NAMES[c.r] || c.r)));
   }
   return box;
 }
 
+function renderPipe(e, outcome) {
+  const pipe = $("pipe"); pipe.querySelectorAll(".step").forEach((n) => n.remove());
+  const byName = Object.fromEntries((e?.g || []).map((c) => [c.r, c]));
+  let lit = 0;
+  STEPS.forEach(([key, t, d], i) => {
+    const st = !e ? "" : key === "ai" ? "ok" : checkState(byName[key], outcome);
+    if (st) lit = i;
+    const s = el("div", "step " + st);
+    const glyph = st === "ok" ? "✓" : st === "no" ? "✕" : st === "cut" ? "✂" : st === "wait" ? "…" : String(i + 1).padStart(2, "0");
+    s.append(el("div", "node", glyph), el("div", "t", t), el("div", "d", d));
+    pipe.append(s);
+  });
+  const w = e ? (lit / (STEPS.length - 1)) * 83.4 : 0;
+  setTimeout(() => { $("flow").style.width = w + "%"; }, 400);
+  $("shieldFor").textContent = e ? `decision #${e.seq} · ${ago(tsDate(e.ts))}` : "no decisions yet";
+}
+
+function renderSpread() {
+  const box = $("spread"); box.replaceChildren();
+  const pts = [["CoinGecko", S.market.now, "#111612"], ["Uniswap", S.uniswap?.now, "#7A5AF8"], ["Pool", S.pool?.mid, "#1FD17A"]].filter((p) => p[1]);
+  if (pts.length < 2) return;
+  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), pad = (hi - lo) * 0.15 || 1;
+  for (const [name, v, col] of pts) {
+    const x = 8 + ((v - lo + pad) / (hi - lo + 2 * pad)) * 84;
+    const dot = el("i"); dot.style.left = x + "%"; dot.style.background = col; box.append(dot);
+    const lab = el("em", null, name); lab.style.left = x + "%"; box.append(lab);
+  }
+}
+
 function render() {
   const p = S.plan;
   $("agentName").textContent = p.ens;
-  // stats
-  $("saved").textContent = usd(S.saved.usd);
+  countTo($("saved"), S.saved.usd, usd);
   $("savedSub").textContent = S.saved.moves ? `from ${naira(S.saved.ngn)} over ${S.saved.moves} move${S.saved.moves > 1 ? "s" : ""}` : "No buys yet";
-  $("week").textContent = naira(S.week.spent);
-  $("weekBar").style.width = Math.min(100, (S.week.spent / S.week.budget) * 100) + "%";
-  $("weekSub").textContent = `of ${naira(S.week.budget)} · ${naira(S.week.remaining)} left · ${S.week.daysLeft} day${S.week.daysLeft === 1 ? "" : "s"} to go`;
-  const m = S.market;
-  $("rate").textContent = rate(m.now) + "/$";
-  const d = m.change24hPct;
-  $("rateSub").textContent = `${d >= 0 ? "+" : ""}${d.toFixed(2)}% in 24h · ${m.vsAvg7dPct >= 0 ? "+" : ""}${m.vsAvg7dPct.toFixed(2)}% vs 7-day avg · CoinGecko`;
-  $("uni").textContent = S.uniswap?.now ? rate(S.uniswap.now) : "unavailable";
-  $("pool").textContent = S.pool?.mid ? rate(S.pool.mid) : "—";
+  $("heroSaved").textContent = usd(S.saved.usd);
+  $("heroCount").textContent = String(S.log.length);
+  const lastBuy = S.log.find((e) => e.o?.s === "executed");
+  $("heroLast").textContent = lastBuy ? ago(tsDate(lastBuy.ts)) : "none yet";
 
-  // plan
+  const pct = Math.min(100, (S.week.spent / S.week.budget) * 100);
+  setTimeout(() => { $("ring").style.strokeDashoffset = 251.3 * (1 - pct / 100); }, 200);
+  $("ringPct").textContent = Math.round(pct) + "%";
+  countTo($("week"), S.week.spent, naira);
+  $("weekSub").textContent = `of ${naira(S.week.budget)} · ${naira(S.week.remaining)} left · ${S.week.daysLeft} day${S.week.daysLeft === 1 ? "" : "s"} to go`;
+
+  const m = S.market;
+  $("rate").replaceChildren(document.createTextNode(Number(m.now).toLocaleString("en-NG", { maximumFractionDigits: 2 })), el("small", null, " /$"));
+  const d = m.change24hPct;
+  $("rateSub").className = "chg " + (d > 0 ? "down" : "up"); // more naira per dollar means the naira got weaker
+  $("rateSub").textContent = `${d >= 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(2)}% 24h · ${m.vsAvg7dPct >= 0 ? "+" : ""}${m.vsAvg7dPct.toFixed(2)}% vs 7-day avg`;
+  $("uni").textContent = S.uniswap?.now ? rate(S.uniswap.now) : "offline";
+  $("pool").textContent = S.pool?.mid ? rate(S.pool.mid) : "—";
+  renderSpread();
+
   const plan = $("plan"); plan.replaceChildren();
-  for (const [k, v] of [["Saver", p.saver], ["Weekly budget", naira(p.weeklyBudgetNgn)], ["Most per move", naira(p.maxPerRunNgn)], ["Ask me above", naira(p.approvalAboveNgn)], ["Worst price allowed", p.maxDeviationPct + "% below market"], ["Slippage limit", p.slippagePct + "%"]]) {
+  for (const [k, v] of [["Saver", p.saver], ["Weekly budget", naira(p.weeklyBudgetNgn)], ["Most per move", naira(p.maxPerRunNgn)], ["Ask me above", naira(p.approvalAboveNgn)], ["Worst price allowed", p.maxDeviationPct + "% off market"], ["Slippage limit", p.slippagePct + "%"]]) {
     const r = el("div", "row"); r.append(el("span", null, k), el("b", null, v)); plan.append(r);
   }
 
-  // links
-  $("topicLink").href = S.links.topic; $("accLink").href = S.links.account; $("poolLink").href = S.links.pool;
-  $("ngnLink").href = S.links.ngn; $("usdcLink").href = S.links.usdc;
+  for (const [id, key] of [["topicLink", "topic"], ["topicLink2", "topic"], ["accLink", "account"], ["poolLink", "pool"], ["ngnLink", "ngn"], ["usdcLink", "usdc"]]) $(id).href = S.links[key];
 
-  // outcome of each decision, from later approvals/rejections
   const after = {};
   for (const e of S.log) if (e.ref) after[e.ref] = e;
+  const lastDecision = S.log.find((e) => e.k === "decision");
+  renderPipe(lastDecision, lastDecision && after[lastDecision.id]?.o.s);
 
-  // pending
   const pend = S.pending[0];
   $("pendingCard").hidden = !pend;
   if (pend) renderPending(pend);
 
-  // log
   const log = $("log"); log.replaceChildren();
   if (!S.log.length) log.append(el("p", "empty", "No decisions yet. Press “Run agent now”."));
   for (const e of S.log) {
     const box = el("div", "entry");
+    const seq = el("div", "seq"); seq.append(document.createTextNode("#"), el("b", null, String(e.seq)));
+    const body = el("div");
     const head = el("div", "ehead");
+    const links = el("div", "links");
+    links.append(link("on-chain record ↗", msgLink(e.ts)));
     if (e.k === "decision") {
       const later = after[e.id];
       let s = later ? later.o.s : e.o.s;
       if (s === "awaiting_approval" && !S.pending.some((x) => x.id === e.id)) s = "expired";
-      const what = e.ai.a === "buy" ? `Buy ${naira(e.o.ngn || e.ai.ngn)}` + ((later?.o.usd || e.o.usd) ? ` → ${usd(later?.o.usd || e.o.usd)}` : "") : "Hold";
+      const got = later?.o.usd || e.o.usd;
+      const what = e.ai.a === "buy" ? `Buy ${naira(e.o.ngn || e.ai.ngn)}` + (got ? ` → ${usd(got)}` : "") : "Hold";
       head.append(el("span", "what", what), el("span", "status s-" + s, STATUS[s] || s));
-      box.append(head);
-      const meta = el("div", "when", `${ago(tsDate(e.ts))} · ${e.trig === "schedule" ? "daily run" : "run by hand"} · rate ${rate(e.m.cg)} · ${e.ai.model === "rules" ? "rule-based (AI offline)" : e.ai.model + ", " + Math.round(e.ai.c * 100) + "% sure"}`);
-      box.append(meta, el("p", "why", e.ai.why), chips(e, later?.o.s));
-      const links = el("div", "links");
-      links.append(link("On-chain record #" + e.seq + " ↗", msgLink(e.ts)));
-      const tx = later?.o.tx || e.o.tx; if (tx) links.append(link("Swap transaction ↗", txLink(tx)));
-      box.append(links);
+      body.append(head, el("div", "when", `${ago(tsDate(e.ts))} · ${e.trig === "schedule" ? "daily run" : "run by hand"} · ₦${e.m.cg}/$ · ${e.ai.model === "rules" ? "rule-based" : e.ai.model + " · " + Math.round(e.ai.c * 100) + "% sure"}`));
+      body.append(el("p", "why", e.ai.why), chips(e, later?.o.s));
+      const tx = later?.o.tx || e.o.tx; if (tx) links.append(link("swap transaction ↗", txLink(tx)));
     } else {
-      const who = e.k === "approval" ? (e.o.s === "executed" ? `You approved · bought ${usd(e.o.usd)}` : "You approved · re-check blocked it") : "You rejected the move";
-      head.append(el("span", "what", who), el("span", "when", ago(tsDate(e.ts))));
-      box.append(head);
-      const links = el("div", "links");
-      links.append(link("On-chain record #" + e.seq + " ↗", msgLink(e.ts)));
-      if (e.o.tx) links.append(link("Swap transaction ↗", txLink(e.o.tx)));
-      box.append(links);
+      const who = e.k === "approval" ? (e.o.s === "executed" ? `Approved · bought ${usd(e.o.usd)}` : "Approved · re-check blocked it") : "You rejected the move";
+      head.append(el("span", "what", who));
+      body.append(head, el("div", "when", `${ago(tsDate(e.ts))} · by the saver, with PIN`));
+      if (e.o.tx) links.append(link("swap transaction ↗", txLink(e.o.tx)));
     }
+    body.append(links);
+    box.append(seq, body);
     log.append(box);
   }
 }
@@ -255,13 +415,12 @@ function render() {
 function renderPending(e) {
   const b = $("pendingBody"); b.replaceChildren();
   const left = Math.max(0, 60 - Math.floor((Date.now() - tsDate(e.ts)) / 60000));
-  b.append(el("div", "big", `Buy ${naira(e.o.ngn)} → about ${usd(e.o.usd)}`));
-  b.append(el("p", "why", e.ai.why));
-  b.append(chips(e));
-  b.append(el("div", "small", `It's over your ${naira(S.plan.approvalAboveNgn)} limit, so it waits for you. Prices are re-checked when you approve. Expires in about ${left} min.`));
+  const big = el("div", "pbig"); big.append(document.createTextNode(`Buy ${naira(e.o.ngn)} `), el("em", null, `→ ${usd(e.o.usd)}`));
+  b.append(big, el("p", "why", e.ai.why), chips(e));
+  b.append(el("p", "why", `It's over your ${naira(S.plan.approvalAboveNgn)} limit, so it waits for you. Prices are checked again when you approve. Expires in about ${left} min.`));
   const row = el("div", "actions");
   const pin = el("input", "pin"); pin.type = "password"; pin.inputMode = "numeric"; pin.placeholder = "PIN"; pin.autocomplete = "off";
-  const ok = el("button", "btn", "Approve"), no = el("button", "danger", "Reject");
+  const ok = el("button", "approve", "Approve"), no = el("button", "reject", "Reject");
   const msg = el("span", "msg");
   const decide = async (approve) => {
     ok.disabled = no.disabled = true; msg.textContent = approve ? "Re-checking and swapping on Hedera…" : "Recording…";
@@ -270,7 +429,7 @@ function renderPending(e) {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Failed");
       msg.textContent = j.status === "executed" ? `Done: bought ${usd(j.usd)}.` : j.status === "rejected" ? "Rejected and recorded." : "The re-check blocked it: " + (j.checks || []).filter((c) => !c.ok).map((c) => c.n || c.r).join(", ");
-      await load();
+      pulse = 1; await load();
     } catch (err) { msg.textContent = err.message; ok.disabled = no.disabled = false; }
   };
   ok.onclick = () => decide(true); no.onclick = () => decide(false);
@@ -287,20 +446,66 @@ async function load() {
 
 $("runBtn").onclick = async () => {
   const btn = $("runBtn"), msg = $("runMsg");
-  btn.disabled = true; msg.textContent = "Reading the market and asking the AI…";
+  btn.disabled = true; msg.textContent = "› reading the market and asking the AI…"; pulse = 1;
   try {
     const r = await fetch("/api/run", { method: "POST" });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || "Failed");
-    if (j.skipped) msg.textContent = j.skipped;
+    if (j.skipped) msg.textContent = "› " + j.skipped;
     else {
       const s = j.o?.s;
-      msg.textContent = s === "executed" ? `Bought ${usd(j.o.usd)}.` : s === "awaiting_approval" ? "It wants to buy. Approve or reject it on the left." : s === "held" ? "It decided to hold for now." : s === "blocked" ? "A safety check blocked the move." : "Done.";
+      msg.textContent = "› " + (s === "executed" ? `Bought ${usd(j.o.usd)}. Logged on Hedera.` : s === "awaiting_approval" ? "It wants to buy. Approve or reject it below." : s === "held" ? "It decided to hold for now." : s === "blocked" ? "A guard blocked the move." : "Done.");
     }
-    await load();
-  } catch (e) { msg.textContent = e.message; }
+    pulse = 1; await load();
+  } catch (e) { msg.textContent = "› " + e.message; }
   btn.disabled = false;
 };
+
+/* dot-matrix shield: a shield with ₦ inside, drawn in dots, with a scan wave sweeping through */
+const cv = $("field"), cx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1, dots = [];
+function build() {
+  const r = cv.getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1);
+  W = Math.round(r.width); H = Math.round(r.height); if (!W || !H) return;
+  cv.width = W * DPR; cv.height = H * DPR;
+  const m = document.createElement("canvas"); m.width = W; m.height = H; const g = m.getContext("2d");
+  const sx = W * 0.5, sy = H * 0.42, s = Math.min(W, H) * 0.36;
+  g.fillStyle = "#f00";
+  g.beginPath();
+  g.moveTo(sx, sy - s);
+  g.bezierCurveTo(sx + s * .5, sy - s * .72, sx + s * .8, sy - s * .78, sx + s * .86, sy - s * .8);
+  g.bezierCurveTo(sx + s * .92, sy + s * .1, sx + s * .62, sy + s * .74, sx, sy + s * 1.05);
+  g.bezierCurveTo(sx - s * .62, sy + s * .74, sx - s * .92, sy + s * .1, sx - s * .86, sy - s * .8);
+  g.bezierCurveTo(sx - s * .8, sy - s * .78, sx - s * .5, sy - s * .72, sx, sy - s);
+  g.fill();
+  g.fillStyle = "#0f0"; g.font = `400 ${s * 1.2}px "Instrument Serif", Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("₦", sx, sy + s * .06);
+  const data = g.getImageData(0, 0, W, H).data;
+  dots = []; const step = W < 500 ? 9 : 10;
+  for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
+    const i = ((y | 0) * W + (x | 0)) * 4;
+    dots.push({ x, y, kind: data[i + 1] > 120 ? 2 : data[i] > 120 ? 1 : 0, ph: Math.random() * 6.28 });
+  }
+}
+function frame(t) {
+  t /= 1000;
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
+  pulse *= 0.985;
+  for (const d of dots) {
+    const wave = Math.max(0, Math.cos((d.x / W) * 7.5 - t * 1.6)) ** 6;
+    const tw = 0.5 + 0.5 * Math.sin(t * 2 + d.ph);
+    let a, r, col;
+    if (d.kind === 2) { a = 0.72 + 0.28 * tw + wave * .3; r = 1.75; col = "190,255,222"; }
+    else if (d.kind === 1) { a = 0.26 + wave * 0.6 + pulse * .45; r = 1.45; col = "31,209,122"; }
+    else { a = 0.05 + wave * 0.17 * (1 - Math.abs(d.y / H - .45)); r = 1.1; col = "120,160,140"; }
+    cx.globalAlpha = Math.min(1, a); cx.fillStyle = `rgb(${col})`;
+    cx.beginPath(); cx.arc(d.x, d.y, r, 0, 6.283); cx.fill();
+  }
+  cx.globalAlpha = 1;
+  if (!still) requestAnimationFrame(frame);
+}
+(document.fonts?.ready || Promise.resolve()).then(() => { build(); requestAnimationFrame(frame); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(build, 150); });
 
 load().catch((e) => { $("log").replaceChildren(el("p", "empty", "Could not load: " + e.message)); });
 setInterval(() => load().catch(() => {}), 60000);
