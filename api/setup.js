@@ -53,8 +53,10 @@ export default async function handler(req, res) {
     if (step === "pool") {
       if (!ngn || !usdc) return send(res, 400, { error: "Set NGN_TOKEN_ID and USDC_TOKEN_ID first." });
       // The bytecode is small enough to send inline (no file upload), so the fee cap can be set on the transaction.
-      const create = await new ContractCreateTransaction().setBytecode(Buffer.from(pool.bytecode, "hex")).setGas(1_500_000)
-        .setConstructorParameters(new ContractFunctionParameters().addAddress(evmOfToken(ngn)).addAddress(evmOfToken(usdc)))
+      // Inline initcode = bytecode + ABI-encoded constructor arguments (two addresses, 32 bytes each).
+      const arg = (a) => a.slice(2).toLowerCase().padStart(64, "0");
+      const initcode = Buffer.from(pool.bytecode + arg(evmOfToken(ngn)) + arg(evmOfToken(usdc)), "hex");
+      const create = await new ContractCreateTransaction().setBytecode(initcode).setGas(1_500_000)
         .setMaxAutomaticTokenAssociations(10).setAdminKey(key.publicKey).setMaxTransactionFee(BIG_FEE)
         .freezeWith(c).sign(key);
       const contractId = (await (await create.execute(c)).getReceipt(c)).contractId;
