@@ -1,5 +1,14 @@
 {
   "functions": {
-    "api/*.js": { "maxDuration": 60, "includeFiles": "contracts/ShieldPool.json" }
-  }
+    "api/*.js": {
+      "maxDuration": 60,
+      "includeFiles": "contracts/ShieldPool.json"
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/run",
+      "schedule": "17 9 * * *"
+    }
+  ]
 }
