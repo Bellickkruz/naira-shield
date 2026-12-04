@@ -21,10 +21,11 @@ export default async function handler(req, res) {
   const secret = process.env.SETUP_SECRET;
   if (!secret || url.searchParams.get("key") !== secret) return send(res, 403, { error: "Setup is off or the key is wrong." });
   const step = url.searchParams.get("step");
-  const c = client();
-  const me = AccountId.fromString(env("HEDERA_ACCOUNT_ID"));
-  const key = operatorKey();
+  let c;
   try {
+    c = client();
+    const me = AccountId.fromString(env("HEDERA_ACCOUNT_ID"));
+    const key = operatorKey();
     if (step === "tokens") {
       const mk = async (name, symbol, decimals, supply) => {
         const tx = await new TokenCreateTransaction()
@@ -77,6 +78,6 @@ export default async function handler(req, res) {
   } catch (e) {
     return send(res, 500, { error: String(e?.message || e) });
   } finally {
-    c.close();
+    c?.close();
   }
 }
