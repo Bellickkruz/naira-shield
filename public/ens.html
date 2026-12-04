@@ -127,6 +127,7 @@ function buildForm() {
     const current = S.ens?.records?.[key];
     const inp = document.createElement(key === "agent-context" ? "textarea" : "input");
     inp.value = current ?? String(get(S.plan) ?? ""); inp.dataset.key = key;
+    inp.addEventListener("input", refreshSave);
     l.append(inp); f.append(l);
   }
 }
@@ -146,7 +147,8 @@ async function useAccount(addr) {
   const btn = $("connect");
   btn.textContent = "Connected ✓"; btn.disabled = true; btn.dataset.done = "1"; btn.style.cursor = "default";
   $("who").textContent = account.slice(0, 6) + "…" + account.slice(-4) + (isOwner ? " · owner of nairashield.eth ✓" : " · not the owner of nairashield.eth");
-  $("save").disabled = false; $("grant").disabled = !S?.ens?.agent;
+  refreshSave();
+  if (await grantedAlready()) done("grant", "Agent has its record ✓"); else $("grant").disabled = !S?.ens?.agent;
 }
 
 $("connect").onclick = async () => {
@@ -166,13 +168,29 @@ async function restore() {
 }
 
 const dns = toHex(packetToBytes(NAME));
+function done(id, label) { const b = $(id); b.textContent = label; b.disabled = true; b.dataset.done = "1"; }
+function changedCalls() {
+  return [...document.querySelectorAll("[data-key]")]
+    .filter((i) => (S.ens?.records?.[i.dataset.key] ?? null) !== i.value.trim())
+    .map((i) => encodeFunctionData({ abi: ABI, functionName: "setText", args: [dns, i.dataset.key, i.value.trim()] }));
+}
+// Saved state follows the form: edit a field and the button comes back.
+function refreshSave() {
+  if (!account) return;
+  const n = changedCalls().length;
+  if (n) { const b = $("save"); b.textContent = `Save ${n} change${n > 1 ? "s" : ""} to nairashield.eth`; b.disabled = false; delete b.dataset.done; }
+  else done("save", "Saved on ENS ✓");
+}
+// The agent already has its record if ENS would accept its write.
+async function grantedAlready() {
+  if (!S?.ens?.agent || !resolver) return false;
+  try { await pub.simulateContract({ account: S.ens.agent, address: resolver, abi: ABI, functionName: "setText", args: [dns, "com.nairashield.status", "check"] }); return true; } catch { return false; }
+}
 function show(id, text, err) { const o = $(id); o.textContent = text; o.className = "out" + (err ? " err" : ""); }
 const explain = (e) => /Unauthorized|EAC/i.test(e.shortMessage || e.message) ? "This wallet doesn't have permission on nairashield.eth's records. Connect the owner wallet." : (e.shortMessage || e.message).slice(0, 220);
 
 $("save").onclick = async () => {
-  const calls = [...document.querySelectorAll("[data-key]")]
-    .filter((i) => (S.ens?.records?.[i.dataset.key] ?? null) !== i.value) // only what changed
-    .map((i) => encodeFunctionData({ abi: ABI, functionName: "setText", args: [dns, i.dataset.key, i.value.trim()] }));
+  const calls = changedCalls(); // only what changed
   if (!calls.length) return show("saveOut", "Nothing changed.");
   $("save").disabled = true; show("saveOut", `Writing ${calls.length} records… confirm in your wallet.`);
   try {
@@ -187,8 +205,11 @@ $("save").onclick = async () => {
     }
     show("saveOut", "Sent. Waiting for Sepolia…");
     await pub.waitForTransactionReceipt({ hash });
-    const a = document.createElement("a"); a.href = "https://sepolia.etherscan.io/tx/" + hash; a.target = "_blank"; a.textContent = "Saved ✓ view transaction ↗";
+    const a = document.createElement("a"); a.href = "https://sepolia.etherscan.io/tx/" + hash; a.target = "_blank"; a.textContent = "view transaction ↗";
     $("saveOut").replaceChildren(a);
+    for (const i of document.querySelectorAll("[data-key]")) S.ens.records[i.dataset.key] = i.value.trim();
+    refreshSave();
+    return;
   } catch (e) { show("saveOut", explain(e), true); }
   $("save").disabled = false;
 };
@@ -201,8 +222,10 @@ $("grant").onclick = async () => {
     const hash = await wallet.writeContract({ account, address: resolver, abi: ABI, functionName: "grantSetterRoles", args: [setter, S.ens.agent] });
     show("grantOut", "Sent. Waiting for Sepolia…");
     await pub.waitForTransactionReceipt({ hash });
-    const a = document.createElement("a"); a.href = "https://sepolia.etherscan.io/tx/" + hash; a.target = "_blank"; a.textContent = "Granted ✓ view transaction ↗";
+    const a = document.createElement("a"); a.href = "https://sepolia.etherscan.io/tx/" + hash; a.target = "_blank"; a.textContent = "view transaction ↗";
     $("grantOut").replaceChildren(a);
+    done("grant", "Agent has its record ✓");
+    return;
   } catch (e) { show("grantOut", explain(e), true); }
   $("grant").disabled = false;
 };
