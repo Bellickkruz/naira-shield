@@ -6,7 +6,7 @@
 // The ids go into Vercel env vars (NGN_TOKEN_ID, USDC_TOKEN_ID, TOPIC_ID, POOL_CONTRACT_ID).
 // Protected by SETUP_SECRET; remove the env var afterwards to switch the endpoint off.
 import {
-  AccountAllowanceApproveTransaction, AccountId, ContractCreateFlow, ContractExecuteTransaction,
+  AccountAllowanceApproveTransaction, AccountId, ContractCreateTransaction, ContractExecuteTransaction,
   ContractFunctionParameters, ContractId, TokenCreateTransaction, TokenSupplyType, TokenType,
   TopicCreateTransaction, TransferTransaction,
 } from "@hashgraph/sdk";
@@ -52,10 +52,12 @@ export default async function handler(req, res) {
     const { ngn, usdc } = ids();
     if (step === "pool") {
       if (!ngn || !usdc) return send(res, 400, { error: "Set NGN_TOKEN_ID and USDC_TOKEN_ID first." });
-      const flow = new ContractCreateFlow().setBytecode(pool.bytecode).setGas(1_500_000)
+      // The bytecode is small enough to send inline (no file upload), so the fee cap can be set on the transaction.
+      const create = await new ContractCreateTransaction().setBytecode(Buffer.from(pool.bytecode, "hex")).setGas(1_500_000)
         .setConstructorParameters(new ContractFunctionParameters().addAddress(evmOfToken(ngn)).addAddress(evmOfToken(usdc)))
-        .setMaxAutomaticTokenAssociations(10).setMaxTransactionFee(BIG_FEE);
-      const contractId = (await (await flow.execute(c)).getReceipt(c)).contractId;
+        .setMaxAutomaticTokenAssociations(10).setAdminKey(key.publicKey).setMaxTransactionFee(BIG_FEE)
+        .freezeWith(c).sign(key);
+      const contractId = (await (await create.execute(c)).getReceipt(c)).contractId;
       const init = await new ContractExecuteTransaction().setContractId(contractId).setGas(1_500_000).setFunction("init").setMaxTransactionFee(BIG_FEE).execute(c);
       await init.getReceipt(c);
       return send(res, 200, { POOL_CONTRACT_ID: contractId.toString(), evm: "0x" + contractId.toSolidityAddress() });
