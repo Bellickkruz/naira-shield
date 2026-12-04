@@ -11,7 +11,11 @@ import {
   TopicCreateTransaction, TransferTransaction,
 } from "@hashgraph/sdk";
 import { readFileSync } from "node:fs";
+import { Hbar } from "@hashgraph/sdk";
 import { client, env, evmOfToken, ids, operatorKey } from "../lib/hedera.mjs";
+
+// Token and contract creation cost about $1 each, which is more HBAR than the client default allows.
+const BIG_FEE = new Hbar(100);
 
 const pool = JSON.parse(readFileSync(new URL("../contracts/ShieldPool.json", import.meta.url), "utf8"));
 const send = (res, code, body) => { res.statusCode = code; res.setHeader("content-type", "application/json"); res.end(JSON.stringify(body, null, 2)); };
@@ -32,7 +36,7 @@ export default async function handler(req, res) {
           .setTokenName(name).setTokenSymbol(symbol).setDecimals(decimals)
           .setInitialSupply(supply).setTreasuryAccountId(me).setTokenType(TokenType.FungibleCommon)
           .setSupplyType(TokenSupplyType.Infinite).setSupplyKey(key.publicKey).setAdminKey(key.publicKey)
-          .setTokenMemo("Naira Shield test token (testnet, no value)")
+          .setTokenMemo("Naira Shield test token (testnet, no value)").setMaxTransactionFee(BIG_FEE)
           .freezeWith(c).sign(key);
         return (await (await tx.execute(c)).getReceipt(c)).tokenId.toString();
       };
@@ -41,7 +45,7 @@ export default async function handler(req, res) {
       return send(res, 200, { NGN_TOKEN_ID: ngn, USDC_TOKEN_ID: usdc });
     }
     if (step === "topic") {
-      const tx = await new TopicCreateTransaction().setTopicMemo("Naira Shield: agent decision log").setSubmitKey(key.publicKey).setAdminKey(key.publicKey).freezeWith(c).sign(key);
+      const tx = await new TopicCreateTransaction().setMaxTransactionFee(BIG_FEE).setTopicMemo("Naira Shield: agent decision log").setSubmitKey(key.publicKey).setAdminKey(key.publicKey).freezeWith(c).sign(key);
       const topic = (await (await tx.execute(c)).getReceipt(c)).topicId.toString();
       return send(res, 200, { TOPIC_ID: topic });
     }
@@ -50,9 +54,9 @@ export default async function handler(req, res) {
       if (!ngn || !usdc) return send(res, 400, { error: "Set NGN_TOKEN_ID and USDC_TOKEN_ID first." });
       const flow = new ContractCreateFlow().setBytecode(pool.bytecode).setGas(1_500_000)
         .setConstructorParameters(new ContractFunctionParameters().addAddress(evmOfToken(ngn)).addAddress(evmOfToken(usdc)))
-        .setMaxAutomaticTokenAssociations(10);
+        .setMaxAutomaticTokenAssociations(10).setMaxTransactionFee(BIG_FEE);
       const contractId = (await (await flow.execute(c)).getReceipt(c)).contractId;
-      const init = await new ContractExecuteTransaction().setContractId(contractId).setGas(1_500_000).setFunction("init").execute(c);
+      const init = await new ContractExecuteTransaction().setContractId(contractId).setGas(1_500_000).setFunction("init").setMaxTransactionFee(BIG_FEE).execute(c);
       await init.getReceipt(c);
       return send(res, 200, { POOL_CONTRACT_ID: contractId.toString(), evm: "0x" + contractId.toSolidityAddress() });
     }
