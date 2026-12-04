@@ -1,1 +1,309 @@
-<!doctype html><title>Naira Shield</title><p>Naira Shield is being built.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naira Shield · an AI agent that saves your naira into dollars, safely</title>
+<meta name="description" content="A guarded AI savings agent on Hedera: it buys dollars with your naira on a plan, checks every move, and logs every decision on-chain.">
+<style>
+  :root {
+    --bg: #F6F4EE; --card: #FFFFFF; --ink: #13221B; --mute: #5E6B64; --line: #E3E0D6;
+    --green: #0A6B42; --green-2: #0E8A55; --green-soft: #E3F1E9;
+    --amber: #A35F00; --amber-soft: #FBEFD9; --red: #B3261E; --red-soft: #FBE4E2;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--green); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 40px; height: 40px; border-radius: 11px; background: var(--green); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--mute); font-size: 13px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-size: 12.5px; color: var(--mute); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-2); }
+  .grid { display: grid; gap: 14px; }
+  .stats { grid-template-columns: repeat(4, 1fr); margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin-bottom: 6px; }
+  .big { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .small { font-size: 13px; color: var(--mute); }
+  .bar { height: 8px; background: #EEEBE2; border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
+  .bar > i { display: block; height: 100%; background: var(--green); width: 0; transition: width .4s; }
+  .cols { grid-template-columns: 1.55fr 1fr; align-items: start; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .row:first-of-type { border-top: 0; }
+  .row b { font-weight: 600; }
+  button { font: inherit; border-radius: 10px; border: 1px solid transparent; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .btn { background: var(--green); color: #fff; }
+  .btn:hover:not(:disabled) { background: var(--green-2); }
+  .ghost { background: var(--card); border-color: var(--line); color: var(--ink); }
+  .danger { background: var(--card); border-color: #E9B9B5; color: var(--red); }
+  .runbox { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .msg { font-size: 13.5px; color: var(--mute); }
+  .entry { border-top: 1px solid var(--line); padding: 14px 0; }
+  .entry:first-child { border-top: 0; padding-top: 2px; }
+  .ehead { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .what { font-weight: 650; }
+  .when { font-size: 12.5px; color: var(--mute); }
+  .why { margin: 6px 0 8px; font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--green-soft); color: var(--green); }
+  .chip.no { background: var(--red-soft); color: var(--red); }
+  .chip.wait { background: var(--amber-soft); color: var(--amber); }
+  .status { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .s-executed { background: var(--green-soft); color: var(--green); }
+  .s-awaiting_approval { background: var(--amber-soft); color: var(--amber); }
+  .s-blocked, .s-rejected { background: var(--red-soft); color: var(--red); }
+  .s-held, .s-expired { background: #EEEBE2; color: var(--mute); }
+  .links { margin-top: 8px; font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .pending { border: 1.5px solid #E9C98F; background: #FFFBF2; }
+  .pin { width: 110px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; letter-spacing: .2em; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .empty { color: var(--mute); font-size: 14px; }
+  .how ol { margin: 0; padding-left: 18px; font-size: 13.5px; }
+  .how li { margin: 4px 0; }
+  footer { margin-top: 26px; font-size: 12.5px; color: var(--mute); display: flex; gap: 16px; flex-wrap: wrap; }
+  .skel { color: transparent; background: #EEEBE2; border-radius: 6px; }
+  @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">₦</div>
+      <div>
+        <h1>Naira Shield</h1>
+        <div class="sub">An AI agent that turns naira into dollars on a plan, and checks every move before it spends.</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="pill" id="agentName">nairashield.eth</span>
+      <span class="pill"><span class="dot"></span>Hedera testnet</span>
+    </div>
+  </header>
+
+  <section class="grid stats">
+    <div class="card"><div class="label">Saved in dollars</div><div class="big" id="saved">…</div><div class="small" id="savedSub">&nbsp;</div></div>
+    <div class="card"><div class="label">This week</div><div class="big" id="week">…</div><div class="bar"><i id="weekBar"></i></div><div class="small" id="weekSub">&nbsp;</div></div>
+    <div class="card"><div class="label">Naira rate now</div><div class="big" id="rate">…</div><div class="small" id="rateSub">&nbsp;</div></div>
+    <div class="card"><div class="label">Rate checks</div><div class="row"><span>Uniswap (cNGN, Base)</span><b id="uni">…</b></div><div class="row"><span>Shield pool</span><b id="pool">…</b></div></div>
+  </section>
+
+  <section class="grid cols">
+    <div class="grid">
+      <div class="card pending" id="pendingCard" hidden>
+        <div class="label" style="color:var(--amber)">Waiting for you</div>
+        <div id="pendingBody"></div>
+      </div>
+
+      <div class="card">
+        <div class="ehead" style="margin-bottom:10px">
+          <h2 style="margin:0">Decision log</h2>
+          <a class="small" id="topicLink" target="_blank" rel="noopener">Every entry is on Hedera Consensus Service ↗</a>
+        </div>
+        <div id="log"><p class="empty">Loading…</p></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Run the agent</h2>
+        <div class="runbox">
+          <button class="btn" id="runBtn">Run agent now</button>
+          <span class="msg" id="runMsg">It also runs on its own every day.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>The plan</h2>
+        <div id="plan"></div>
+      </div>
+
+      <div class="card how">
+        <h2>How every move is checked</h2>
+        <ol>
+          <li><b>The AI reads the market</b>: today's naira rate, the 24-hour move, the 7-day average and how jumpy it is, then picks buy or hold and an amount.</li>
+          <li><b>Weekly budget</b>: never spends more than the week allows.</li>
+          <li><b>Per-move cap</b>: cuts any single buy down to the cap.</li>
+          <li><b>Sources agree</b>: CoinGecko and Uniswap must be within 8% of each other, or it stops.</li>
+          <li><b>Fair price</b>: the pool quote can't be more than the set % worse than the market.</li>
+          <li><b>Your approval</b>: large moves wait for your PIN.</li>
+          <li><b>On the record</b>: every decision, check and swap is written to Hedera.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a id="accLink" target="_blank" rel="noopener">Agent account ↗</a>
+    <a id="poolLink" target="_blank" rel="noopener">Pool contract ↗</a>
+    <a id="ngnLink" target="_blank" rel="noopener">tNGN token ↗</a>
+    <a id="usdcLink" target="_blank" rel="noopener">tUSDC token ↗</a>
+    <span>Test tokens on Hedera testnet. Live rates from CoinGecko and the Uniswap Trading API. Not financial advice.</span>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const naira = (n) => "₦" + Math.round(n).toLocaleString("en-NG");
+const usd = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rate = (n) => n ? "₦" + Number(n).toLocaleString("en-NG", { maximumFractionDigits: 2 }) : "—";
+const tsDate = (ts) => new Date(parseFloat(ts) * 1000);
+const ago = (d) => {
+  const s = (Date.now() - d) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + " h ago";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+};
+const STATUS = { executed: "Bought", awaiting_approval: "Needs you", blocked: "Blocked", held: "Held", rejected: "Rejected", expired: "Expired" };
+const CHECK_NAMES = { "weekly budget": "Weekly budget", "per-move cap": "Per-move cap", "sources agree": "Sources agree", "fair price": "Fair price", "human approval": "Your approval", ai: "AI held" };
+let S = null;
+// Hedera tx id "0.0.x@sec.nanos" -> HashScan form "0.0.x-sec-nanos"
+const txLink = (tx) => S.links.hashscan + "/transaction/" + String(tx).replace("@", "-").replace(/\.(\d+)$/, "-$1");
+const msgLink = (ts) => S.links.hashscan + "/transaction/" + ts;
+function link(text, href) { const a = el("a", null, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+
+function chips(e, outcome) {
+  const box = el("div", "chips");
+  for (const c of e.g || []) {
+    let cls = c.ok ? "chip" : "chip no", mark = c.ok ? "✓ " : "✕ ";
+    if (c.r === "per-move cap" && !c.ok) { cls = "chip wait"; mark = "✂ "; }
+    if (c.r === "human approval" && !c.ok) {
+      if (outcome === "executed") { cls = "chip"; mark = "✓ "; }
+      else if (outcome === "rejected") { cls = "chip no"; mark = "✕ "; }
+      else { cls = "chip wait"; mark = "⏳ "; }
+    }
+    box.append(el("span", cls, mark + (CHECK_NAMES[c.r] || c.r)));
+  }
+  return box;
+}
+
+function render() {
+  const p = S.plan;
+  $("agentName").textContent = p.ens;
+  // stats
+  $("saved").textContent = usd(S.saved.usd);
+  $("savedSub").textContent = S.saved.moves ? `from ${naira(S.saved.ngn)} over ${S.saved.moves} move${S.saved.moves > 1 ? "s" : ""}` : "No buys yet";
+  $("week").textContent = naira(S.week.spent);
+  $("weekBar").style.width = Math.min(100, (S.week.spent / S.week.budget) * 100) + "%";
+  $("weekSub").textContent = `of ${naira(S.week.budget)} · ${naira(S.week.remaining)} left · ${S.week.daysLeft} day${S.week.daysLeft === 1 ? "" : "s"} to go`;
+  const m = S.market;
+  $("rate").textContent = rate(m.now) + "/$";
+  const d = m.change24hPct;
+  $("rateSub").textContent = `${d >= 0 ? "+" : ""}${d.toFixed(2)}% in 24h · ${m.vsAvg7dPct >= 0 ? "+" : ""}${m.vsAvg7dPct.toFixed(2)}% vs 7-day avg · CoinGecko`;
+  $("uni").textContent = S.uniswap?.now ? rate(S.uniswap.now) : "unavailable";
+  $("pool").textContent = S.pool?.mid ? rate(S.pool.mid) : "—";
+
+  // plan
+  const plan = $("plan"); plan.replaceChildren();
+  for (const [k, v] of [["Saver", p.saver], ["Weekly budget", naira(p.weeklyBudgetNgn)], ["Most per move", naira(p.maxPerRunNgn)], ["Ask me above", naira(p.approvalAboveNgn)], ["Worst price allowed", p.maxDeviationPct + "% below market"], ["Slippage limit", p.slippagePct + "%"]]) {
+    const r = el("div", "row"); r.append(el("span", null, k), el("b", null, v)); plan.append(r);
+  }
+
+  // links
+  $("topicLink").href = S.links.topic; $("accLink").href = S.links.account; $("poolLink").href = S.links.pool;
+  $("ngnLink").href = S.links.ngn; $("usdcLink").href = S.links.usdc;
+
+  // outcome of each decision, from later approvals/rejections
+  const after = {};
+  for (const e of S.log) if (e.ref) after[e.ref] = e;
+
+  // pending
+  const pend = S.pending[0];
+  $("pendingCard").hidden = !pend;
+  if (pend) renderPending(pend);
+
+  // log
+  const log = $("log"); log.replaceChildren();
+  if (!S.log.length) log.append(el("p", "empty", "No decisions yet. Press “Run agent now”."));
+  for (const e of S.log) {
+    const box = el("div", "entry");
+    const head = el("div", "ehead");
+    if (e.k === "decision") {
+      const later = after[e.id];
+      let s = later ? later.o.s : e.o.s;
+      if (s === "awaiting_approval" && !S.pending.some((x) => x.id === e.id)) s = "expired";
+      const what = e.ai.a === "buy" ? `Buy ${naira(e.o.ngn || e.ai.ngn)}` + ((later?.o.usd || e.o.usd) ? ` → ${usd(later?.o.usd || e.o.usd)}` : "") : "Hold";
+      head.append(el("span", "what", what), el("span", "status s-" + s, STATUS[s] || s));
+      box.append(head);
+      const meta = el("div", "when", `${ago(tsDate(e.ts))} · ${e.trig === "schedule" ? "daily run" : "run by hand"} · rate ${rate(e.m.cg)} · ${e.ai.model === "rules" ? "rule-based (AI offline)" : e.ai.model + ", " + Math.round(e.ai.c * 100) + "% sure"}`);
+      box.append(meta, el("p", "why", e.ai.why), chips(e, later?.o.s));
+      const links = el("div", "links");
+      links.append(link("On-chain record #" + e.seq + " ↗", msgLink(e.ts)));
+      const tx = later?.o.tx || e.o.tx; if (tx) links.append(link("Swap transaction ↗", txLink(tx)));
+      box.append(links);
+    } else {
+      const who = e.k === "approval" ? (e.o.s === "executed" ? `You approved · bought ${usd(e.o.usd)}` : "You approved · re-check blocked it") : "You rejected the move";
+      head.append(el("span", "what", who), el("span", "when", ago(tsDate(e.ts))));
+      box.append(head);
+      const links = el("div", "links");
+      links.append(link("On-chain record #" + e.seq + " ↗", msgLink(e.ts)));
+      if (e.o.tx) links.append(link("Swap transaction ↗", txLink(e.o.tx)));
+      box.append(links);
+    }
+    log.append(box);
+  }
+}
+
+function renderPending(e) {
+  const b = $("pendingBody"); b.replaceChildren();
+  const left = Math.max(0, 60 - Math.floor((Date.now() - tsDate(e.ts)) / 60000));
+  b.append(el("div", "big", `Buy ${naira(e.o.ngn)} → about ${usd(e.o.usd)}`));
+  b.append(el("p", "why", e.ai.why));
+  b.append(chips(e));
+  b.append(el("div", "small", `It's over your ${naira(S.plan.approvalAboveNgn)} limit, so it waits for you. Prices are re-checked when you approve. Expires in about ${left} min.`));
+  const row = el("div", "actions");
+  const pin = el("input", "pin"); pin.type = "password"; pin.inputMode = "numeric"; pin.placeholder = "PIN"; pin.autocomplete = "off";
+  const ok = el("button", "btn", "Approve"), no = el("button", "danger", "Reject");
+  const msg = el("span", "msg");
+  const decide = async (approve) => {
+    ok.disabled = no.disabled = true; msg.textContent = approve ? "Re-checking and swapping on Hedera…" : "Recording…";
+    try {
+      const r = await fetch("/api/approve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: e.id, approve, pin: pin.value }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Failed");
+      msg.textContent = j.status === "executed" ? `Done: bought ${usd(j.usd)}.` : j.status === "rejected" ? "Rejected and recorded." : "The re-check blocked it: " + (j.checks || []).filter((c) => !c.ok).map((c) => c.n || c.r).join(", ");
+      await load();
+    } catch (err) { msg.textContent = err.message; ok.disabled = no.disabled = false; }
+  };
+  ok.onclick = () => decide(true); no.onclick = () => decide(false);
+  row.append(pin, ok, no, msg);
+  b.append(row);
+}
+
+async function load() {
+  const r = await fetch("/api/state");
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || "Could not load");
+  S = j; render();
+}
+
+$("runBtn").onclick = async () => {
+  const btn = $("runBtn"), msg = $("runMsg");
+  btn.disabled = true; msg.textContent = "Reading the market and asking the AI…";
+  try {
+    const r = await fetch("/api/run", { method: "POST" });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Failed");
+    if (j.skipped) msg.textContent = j.skipped;
+    else {
+      const s = j.o?.s;
+      msg.textContent = s === "executed" ? `Bought ${usd(j.o.usd)}.` : s === "awaiting_approval" ? "It wants to buy. Approve or reject it on the left." : s === "held" ? "It decided to hold for now." : s === "blocked" ? "A safety check blocked the move." : "Done.";
+    }
+    await load();
+  } catch (e) { msg.textContent = e.message; }
+  btn.disabled = false;
+};
+
+load().catch((e) => { $("log").replaceChildren(el("p", "empty", "Could not load: " + e.message)); });
+setInterval(() => load().catch(() => {}), 60000);
+</script>
+</body>
+</html>
