@@ -78,7 +78,7 @@
   .srow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; }
   .srow span { font-size: 13px; color: var(--mute); }
   .srow b { font: 400 25px/1 var(--serif); }
-  .spread { height: 38px; position: relative; margin-top: 6px; border-top: 1px dashed var(--line); }
+  .spread { height: 52px; position: relative; margin-top: 6px; border-top: 1px dashed var(--line); }
   .spread i { position: absolute; top: 8px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; box-shadow: 0 0 0 3px var(--card); }
   .spread em { position: absolute; top: 24px; transform: translateX(-50%); font: 500 9.5px/1 var(--mono); color: var(--mute); font-style: normal; white-space: nowrap; }
 
@@ -279,6 +279,7 @@ const STEPS = [
   ["human approval", "Your approval", "big moves wait for your PIN"],
 ];
 let S = null, pulse = 0;
+const reason = (w) => /^AI unavailable/.test(w || "") ? "AI offline, so the backup rules decided: the week's remaining budget spread over the days left." : w;
 const txLink = (tx) => S.links.hashscan + "/transaction/" + String(tx).replace("@", "-").replace(/\.(\d+)$/, "-$1");
 const msgLink = (ts) => S.links.hashscan + "/transaction/" + ts;
 function link(text, href) { const a = el("a", null, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
@@ -333,10 +334,12 @@ function renderSpread() {
   const pts = [["CoinGecko", S.market.now, "#111612"], ["Uniswap", S.uniswap?.now, "#7A5AF8"], ["Pool", S.pool?.mid, "#1FD17A"]].filter((p) => p[1]);
   if (pts.length < 2) return;
   const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), pad = (hi - lo) * 0.15 || 1;
-  for (const [name, v, col] of pts) {
+  let prev = -99, row = 0;
+  for (const [name, v, col] of pts.sort((a, b) => a[1] - b[1])) {
     const x = 8 + ((v - lo + pad) / (hi - lo + 2 * pad)) * 84;
+    row = x - prev < 16 ? row + 1 : 0; prev = x;
     const dot = el("i"); dot.style.left = x + "%"; dot.style.background = col; box.append(dot);
-    const lab = el("em", null, name); lab.style.left = x + "%"; box.append(lab);
+    const lab = el("em", null, name); lab.style.left = x + "%"; lab.style.top = 24 + row * 13 + "px"; box.append(lab);
   }
 }
 
@@ -398,7 +401,7 @@ function render() {
       const what = e.ai.a === "buy" ? `Buy ${naira(e.o.ngn || e.ai.ngn)}` + (got ? ` → ${usd(got)}` : "") : "Hold";
       head.append(el("span", "what", what), el("span", "status s-" + s, STATUS[s] || s));
       body.append(head, el("div", "when", `${ago(tsDate(e.ts))} · ${e.trig === "schedule" ? "daily run" : "run by hand"} · ₦${e.m.cg}/$ · ${e.ai.model === "rules" ? "rule-based" : e.ai.model + " · " + Math.round(e.ai.c * 100) + "% sure"}`));
-      body.append(el("p", "why", e.ai.why), chips(e, later?.o.s));
+      body.append(el("p", "why", reason(e.ai.why)), chips(e, later?.o.s));
       const tx = later?.o.tx || e.o.tx; if (tx) links.append(link("swap transaction ↗", txLink(tx)));
     } else {
       const who = e.k === "approval" ? (e.o.s === "executed" ? `Approved · bought ${usd(e.o.usd)}` : "Approved · re-check blocked it") : "You rejected the move";
@@ -416,7 +419,7 @@ function renderPending(e) {
   const b = $("pendingBody"); b.replaceChildren();
   const left = Math.max(0, 60 - Math.floor((Date.now() - tsDate(e.ts)) / 60000));
   const big = el("div", "pbig"); big.append(document.createTextNode(`Buy ${naira(e.o.ngn)} `), el("em", null, `→ ${usd(e.o.usd)}`));
-  b.append(big, el("p", "why", e.ai.why), chips(e));
+  b.append(big, el("p", "why", reason(e.ai.why)), chips(e));
   b.append(el("p", "why", `It's over your ${naira(S.plan.approvalAboveNgn)} limit, so it waits for you. Prices are checked again when you approve. Expires in about ${left} min.`));
   const row = el("div", "actions");
   const pin = el("input", "pin"); pin.type = "password"; pin.inputMode = "numeric"; pin.placeholder = "PIN"; pin.autocomplete = "off";
@@ -496,8 +499,8 @@ function frame(t) {
     const tw = 0.5 + 0.5 * Math.sin(t * 2 + d.ph);
     let a, r, col;
     if (d.kind === 2) { a = 0.72 + 0.28 * tw + wave * .3; r = 1.75; col = "190,255,222"; }
-    else if (d.kind === 1) { a = 0.26 + wave * 0.6 + pulse * .45; r = 1.45; col = "31,209,122"; }
-    else { a = 0.05 + wave * 0.17 * (1 - Math.abs(d.y / H - .45)); r = 1.1; col = "120,160,140"; }
+    else if (d.kind === 1) { a = 0.42 + 0.1 * tw + wave * 0.5 + pulse * .45; r = 1.5; col = "31,209,122"; }
+    else { a = 0.035 + wave * 0.12 * (1 - Math.abs(d.y / H - .45)); r = 1; col = "120,160,140"; }
     cx.globalAlpha = Math.min(1, a); cx.fillStyle = `rgb(${col})`;
     cx.beginPath(); cx.arc(d.x, d.y, r, 0, 6.283); cx.fill();
   }
