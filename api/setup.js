@@ -3,6 +3,7 @@
 //   /api/setup?step=topic&key=…   -> creates the HCS decision log topic
 //   /api/setup?step=pool&key=…    -> deploys ShieldPool and lets it hold both tokens
 //   /api/setup?step=seed&key=…&rate=1500 -> funds the pool at that NGN-per-USD rate and approves it
+//   /api/setup?step=peg&key=…&rate=1447  -> tops up one side so the pool's price matches the market
 // The ids go into Vercel env vars (NGN_TOKEN_ID, USDC_TOKEN_ID, TOPIC_ID, POOL_CONTRACT_ID).
 // Protected by SETUP_SECRET; remove the env var afterwards to switch the endpoint off.
 import {
@@ -13,6 +14,7 @@ import {
 import { readFileSync } from "node:fs";
 import { Hbar } from "@hashgraph/sdk";
 import { client, env, evmOfToken, ids, operatorKey } from "../lib/hedera.mjs";
+import { poolReserves } from "../lib/market.mjs";
 
 // Token and contract creation cost about $1 each, which is more HBAR than the client default allows.
 const BIG_FEE = new Hbar(100);
@@ -82,7 +84,27 @@ export default async function handler(req, res) {
       await a.getReceipt(c);
       return send(res, 200, { seeded: { ngn: ngnUnits / 100, usd: usdUnits / 1e6, rate }, allowance: "1,000,000,000 tNGN" });
     }
-    return send(res, 400, { error: "step must be tokens, topic, pool or seed" });
+    if (step === "peg") {
+      // Move the pool's price to the market rate by topping up one side from the treasury.
+      // The pool prices from its balances, so a plain token transfer into it shifts the price.
+      const poolId = ids().pool;
+      const rate = Number(url.searchParams.get("rate"));
+      if (!(rate > 100 && rate < 100000)) return send(res, 400, { error: "Pass rate=<naira per dollar>, e.g. 1447" });
+      const r = await poolReserves();
+      const poolAcct = AccountId.fromString(poolId);
+      const t = new TransferTransaction();
+      let moved;
+      if (r.ngn / r.usd < rate) {
+        const units = Math.round((r.usd * rate - r.ngn) * 100);
+        t.addTokenTransfer(ngn, me, -units).addTokenTransfer(ngn, poolAcct, units); moved = { tNGN: units / 100 };
+      } else {
+        const units = Math.round((r.ngn / rate - r.usd) * 1e6);
+        t.addTokenTransfer(usdc, me, -units).addTokenTransfer(usdc, poolAcct, units); moved = { tUSDC: units / 1e6 };
+      }
+      await (await t.execute(c)).getReceipt(c);
+      return send(res, 200, { before: r, moved, after: await poolReserves() });
+    }
+    return send(res, 400, { error: "step must be tokens, topic, pool, seed or peg" });
   } catch (e) {
     return send(res, 500, { error: String(e?.message || e) });
   } finally {

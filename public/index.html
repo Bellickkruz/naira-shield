@@ -185,7 +185,7 @@
     <div class="hero-r">
       <canvas id="field" aria-hidden="true"></canvas>
       <div class="ticker">
-        <div class="lab">₦ per $ · CoinGecko</div>
+        <div class="lab" id="rateSrc">₦ per $ · market</div>
         <div class="num" id="rate">—</div>
         <div class="chg" id="rateSub">&nbsp;</div>
       </div>
@@ -244,7 +244,7 @@
   </section>
 
   <footer>
-    <span>Test tokens on Hedera testnet · live rates from CoinGecko and the Uniswap Trading API · not financial advice</span>
+    <span>Test tokens on Hedera testnet · live rates from Quidax (USDT/NGN) and the Uniswap Trading API · not financial advice</span>
     <div class="fl">
       <a id="accLink" target="_blank" rel="noopener">Agent account ↗</a>
       <a id="poolLink" target="_blank" rel="noopener">Pool contract ↗</a>
@@ -274,7 +274,7 @@ const STEPS = [
   ["ai", "AI reads the market", "rate, 24h move, 7-day avg, volatility"],
   ["weekly budget", "Weekly budget", "never past the week's limit"],
   ["per-move cap", "Per-move cap", "cuts any buy down to the cap"],
-  ["sources agree", "Sources agree", "CoinGecko vs Uniswap within 8%"],
+  ["sources agree", "Sources agree", "Quidax vs Uniswap within 3%"],
   ["fair price", "Fair price", "pool quote close to market"],
   ["human approval", "Your approval", "big moves wait for your PIN"],
 ];
@@ -331,7 +331,7 @@ function renderPipe(e, outcome) {
 
 function renderSpread() {
   const box = $("spread"); box.replaceChildren();
-  const pts = [["CoinGecko", S.market.now, "#111612"], ["Uniswap", S.uniswap?.now, "#7A5AF8"], ["Pool", S.pool?.mid, "#1FD17A"]].filter((p) => p[1]);
+  const pts = [[S.market.source, S.market.now, "#111612"], ["Uniswap", S.uniswap?.now, "#7A5AF8"], ["Pool", S.pool?.mid, "#1FD17A"]].filter((p) => p[1]);
   if (pts.length < 2) return;
   const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), pad = (hi - lo) * 0.15 || 1;
   let prev = -99, row = 0;
@@ -360,6 +360,7 @@ function render() {
   $("weekSub").textContent = `of ${naira(S.week.budget)} · ${naira(S.week.remaining)} left · ${S.week.daysLeft} day${S.week.daysLeft === 1 ? "" : "s"} to go`;
 
   const m = S.market;
+  $("rateSrc").textContent = `₦ per $ · ${m.source}`;
   $("rate").replaceChildren(document.createTextNode(Number(m.now).toLocaleString("en-NG", { maximumFractionDigits: 2 })), el("small", null, " /$"));
   const d = m.change24hPct;
   $("rateSub").className = "chg " + (d > 0 ? "down" : "up"); // more naira per dollar means the naira got weaker
@@ -369,7 +370,7 @@ function render() {
   renderSpread();
 
   const plan = $("plan"); plan.replaceChildren();
-  for (const [k, v] of [["Saver", p.saver], ["Weekly budget", naira(p.weeklyBudgetNgn)], ["Most per move", naira(p.maxPerRunNgn)], ["Ask me above", naira(p.approvalAboveNgn)], ["Worst price allowed", p.maxDeviationPct + "% off market"], ["Slippage limit", p.slippagePct + "%"]]) {
+  for (const [k, v] of [["Saver", p.saver], ["Weekly budget", naira(p.weeklyBudgetNgn)], ["Most per move", naira(p.maxPerRunNgn)], ["Ask me above", naira(p.approvalAboveNgn)], ["Worst price allowed", p.maxDeviationPct + "% off market"], ["Sources must agree within", p.maxSourceGapPct + "%"], ["Slippage limit", p.slippagePct + "%"]]) {
     const r = el("div", "row"); r.append(el("span", null, k), el("b", null, v)); plan.append(r);
   }
 
