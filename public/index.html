@@ -482,7 +482,8 @@ function build() {
   g.bezierCurveTo(sx - s * .8, sy - s * .78, sx - s * .5, sy - s * .72, sx, sy - s);
   g.fill();
   g.fillStyle = "#0f0"; g.font = `400 ${s * 1.2}px "Instrument Serif", Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText("₦", sx, sy + s * .06);
+  g.strokeStyle = "#0f0"; g.lineWidth = s * 0.07; g.lineJoin = "round";
+  g.fillText("₦", sx, sy + s * .06); g.strokeText("₦", sx, sy + s * .06);
   const data = g.getImageData(0, 0, W, H).data;
   dots = []; const step = W < 500 ? 9 : 10;
   for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
