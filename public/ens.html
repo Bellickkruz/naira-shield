@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naira Shield · set the plan on ENS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#EFECE4; --card:#FBFAF6; --ink:#111612; --mute:#69716B; --line:#DCD8CC; --night:#070B09; --g:#1FD17A; --g-deep:#0A6B42; --g-soft:#DDF3E6; --red-ink:#A11F24; --red-soft:#F9DEDD;
+    --serif:"Instrument Serif",Georgia,serif; --sans:Inter,system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(1000px 420px at 85% -10%, rgba(31,209,122,.10), transparent 60%), var(--paper); color:var(--ink); font:15px/1.5 var(--sans); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 22px 20px 70px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom: 18px; }
+  .brand { display:flex; gap:10px; align-items:center; font-weight:600; text-decoration:none; color:inherit; }
+  .mark { width:30px; height:30px; border-radius:9px; background:var(--night); color:var(--g); display:grid; place-items:center; font-family:var(--serif); font-size:21px; }
+  .lab { font:500 10.5px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+  h1 { font:400 clamp(44px,6vw,68px)/.95 var(--serif); letter-spacing:-.02em; margin: 14px 0 12px; } h1 em { color: var(--g-deep); }
+  .lede { color: var(--mute); max-width: 620px; margin: 0 0 22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow: 0 14px 30px -22px rgba(17,22,18,.35); margin-bottom: 14px; }
+  h2 { font:400 30px/1 var(--serif); margin: 0 0 6px; } h2 em { color: var(--g-deep); }
+  .step { font: 500 11px var(--mono); color: var(--g-deep); margin-bottom: 8px; }
+  .sub { color: var(--mute); font-size: 14px; margin: 0 0 14px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  label { display:block; font-size: 12.5px; color: var(--mute); }
+  label code { font: 500 10.5px var(--mono); color: #8B938D; display:block; margin-top: 2px; }
+  input, textarea { width:100%; margin-top:5px; padding: 10px 12px; border:1px solid var(--line); border-radius: 12px; font: 15px var(--sans); background:#fff; color: var(--ink); }
+  textarea { font: 13px/1.45 var(--mono); min-height: 120px; resize: vertical; }
+  .full { grid-column: 1 / -1; }
+  button { font: inherit; cursor: pointer; border:0; padding: 13px 22px; border-radius: 99px; color:#fff; font-weight:600;
+    background: linear-gradient(180deg,#2B332E,#0C100E); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 10px 24px -8px rgba(31,209,122,.55), 0 2px 0 0 rgba(31,209,122,.75); }
+  button:disabled { opacity:.5; cursor: not-allowed; }
+  .row { display:flex; gap: 12px; align-items:center; flex-wrap: wrap; margin-top: 16px; }
+  .out { font: 12.5px/1.5 var(--mono); color: var(--g-deep); word-break: break-word; }
+  .out.err { color: var(--red-ink); }
+  .who { font: 13px var(--mono); padding: 8px 12px; border-radius: 99px; background: var(--g-soft); color: var(--g-deep); }
+  .note { font-size: 13px; color: var(--mute); }
+  a { color: var(--g-deep); }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><div class="mark">₦</div>Naira Shield</a>
+    <span class="lab">saver only · Sepolia · ENSv2</span>
+  </div>
+
+  <div class="lab">nairashield.eth</div>
+  <h1>Your plan lives <em>on your name.</em></h1>
+  <p class="lede">The agent reads its limits from text records on nairashield.eth before every decision. You own the name, so only you can change them. Then you give the agent one record of its own, where it posts its status. That's all it can write.</p>
+
+  <div class="card">
+    <div class="step">STEP 1</div>
+    <h2>Connect the <em>owner</em> wallet</h2>
+    <p class="sub">Use the wallet that owns nairashield.eth, on Sepolia.</p>
+    <div class="row"><button id="connect">Connect wallet</button><span id="who" class="note">Not connected</span></div>
+  </div>
+
+  <div class="card">
+    <div class="step">STEP 2</div>
+    <h2>Write the <em>plan</em> and profile</h2>
+    <p class="sub">One transaction. The agent picks these up within a minute.</p>
+    <div class="grid" id="form"></div>
+    <div class="row"><button id="save" disabled>Save to nairashield.eth</button><span id="saveOut" class="out"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="step">STEP 3</div>
+    <h2>Give the agent <em>one</em> record</h2>
+    <p class="sub">Lets the agent's key write only <code>com.nairashield.status</code>, using ENSv2's per-key roles. If it tries to touch the plan, ENS rejects it.</p>
+    <div class="row"><span class="who" id="agentAddr">agent: …</span></div>
+    <div class="row"><button id="grant" disabled>Grant status record to the agent</button><span id="grantOut" class="out"></span></div>
+  </div>
+
+  <p class="note">Back to the <a href="/">dashboard</a> · <a id="appLink" target="_blank" rel="noopener">see the name in the ENS app ↗</a></p>
+</div>
+
+<script type="module">
+import { createWalletClient, createPublicClient, custom, http, encodeFunctionData, parseAbi, toHex } from "https://esm.sh/viem@2";
+import { sepolia } from "https://esm.sh/viem@2/chains";
+import { normalize, packetToBytes } from "https://esm.sh/viem@2/ens";
+
+const $ = (id) => document.getElementById(id);
+const UR = "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe";
+const NAME = "nairashield.eth";
+const SITE = location.origin;
+const ABI = parseAbi([
+  "function setText(bytes name, string key, string value)",
+  "function multicall(bytes[] data) returns (bytes[])",
+  "function grantSetterRoles(bytes setter, address account) returns (bool)",
+]);
+const pub = createPublicClient({ chain: sepolia, transport: http("https://ethereum-sepolia-rpc.publicnode.com") });
+let wallet, account, resolver, S;
+
+const FIELDS = [
+  ["com.nairashield.weekly-budget-ngn", "Weekly budget (₦)", (p) => p.weeklyBudgetNgn],
+  ["com.nairashield.max-per-move-ngn", "Most per move (₦)", (p) => p.maxPerRunNgn],
+  ["com.nairashield.approve-above-ngn", "Ask me above (₦)", (p) => p.approvalAboveNgn],
+  ["com.nairashield.max-price-gap-pct", "Worst price vs market (%)", (p) => p.maxDeviationPct],
+  ["com.nairashield.max-source-gap-pct", "Sources must agree within (%)", (p) => p.maxSourceGapPct],
+  ["com.nairashield.slippage-pct", "Slippage limit (%)", (p) => p.slippagePct],
+  ["com.nairashield.saver", "Saver's name", (p) => p.saver],
+  ["com.nairashield.hedera-account", "Agent's Hedera account", () => S.ids.operator],
+  ["com.nairashield.hcs-topic", "Decision log (HCS topic)", () => S.ids.topic],
+  ["url", "Website", () => SITE],
+  ["agent-endpoint[web]", "Agent endpoint: web (ENSIP-26)", () => SITE],
+  ["agent-endpoint[api]", "Agent endpoint: API (ENSIP-26)", () => SITE + "/api/state"],
+  ["description", "Description", () => "An AI agent that saves naira into dollars on a plan, checks every move, and logs every decision on Hedera.", true],
+  ["agent-context", "Agent context (ENSIP-26)", () => [
+    "Naira Shield is a guarded Smart DCA savings agent.",
+    "It moves the saver's naira into dollars on Hedera within limits set in this name's com.nairashield.* records, which only the name owner can change.",
+    `Every decision, with the AI's reason and the guard results, is written to Hedera Consensus Service topic ${S.ids.topic}.`,
+    "The agent may write only com.nairashield.status (granted with an ENSv2 per-key role).",
+    `Live state: ${SITE}/api/state`,
+  ].join("\n"), true],
+];
+
+function buildForm() {
+  const f = $("form"); f.replaceChildren();
+  for (const [key, label, get, wide] of FIELDS) {
+    const l = document.createElement("label"); if (wide) l.className = "full";
+    l.append(document.createTextNode(label));
+    const c = document.createElement("code"); c.textContent = key; l.append(c);
+    const current = S.ens?.records?.[key];
+    const inp = document.createElement(key === "agent-context" ? "textarea" : "input");
+    inp.value = current ?? String(get(S.plan) ?? ""); inp.dataset.key = key;
+    l.append(inp); f.append(l);
+  }
+}
+
+async function init() {
+  const r = await fetch("/api/state"); S = await r.json();
+  $("agentAddr").textContent = "agent: " + (S.ens?.agent || "unknown");
+  $("appLink").href = S.ens?.app || "https://sepolia.app.ens.domains/" + NAME;
+  buildForm();
+  resolver = S.ens?.resolver || await pub.getEnsResolver({ name: normalize(NAME), universalResolverAddress: UR });
+}
+
+$("connect").onclick = async () => {
+  if (!window.ethereum) { $("who").textContent = "No wallet found in this browser."; return; }
+  wallet = createWalletClient({ chain: sepolia, transport: custom(window.ethereum) });
+  [account] = await wallet.requestAddresses();
+  try { await wallet.switchChain({ id: sepolia.id }); } catch { $("who").textContent = "Please switch your wallet to Sepolia."; return; }
+  $("who").textContent = account.slice(0, 6) + "…" + account.slice(-4) + (S.ens?.owner && S.ens.owner.toLowerCase() === account.toLowerCase() ? " · owner ✓" : " · connected");
+  $("save").disabled = false; $("grant").disabled = !S.ens?.agent;
+};
+
+const dns = toHex(packetToBytes(NAME));
+function show(id, text, err) { const o = $(id); o.textContent = text; o.className = "out" + (err ? " err" : ""); }
+const explain = (e) => /Unauthorized|EAC/i.test(e.shortMessage || e.message) ? "This wallet doesn't have permission on nairashield.eth's records. Connect the owner wallet." : (e.shortMessage || e.message).slice(0, 220);
+
+$("save").onclick = async () => {
+  const calls = [...document.querySelectorAll("[data-key]")]
+    .filter((i) => (S.ens?.records?.[i.dataset.key] ?? null) !== i.value) // only what changed
+    .map((i) => encodeFunctionData({ abi: ABI, functionName: "setText", args: [dns, i.dataset.key, i.value.trim()] }));
+  if (!calls.length) return show("saveOut", "Nothing changed.");
+  $("save").disabled = true; show("saveOut", `Writing ${calls.length} records… confirm in your wallet.`);
+  try {
+    let hash;
+    try {
+      await pub.simulateContract({ account, address: resolver, abi: ABI, functionName: "multicall", args: [calls] });
+      hash = await wallet.writeContract({ account, address: resolver, abi: ABI, functionName: "multicall", args: [calls] });
+    } catch (e) {
+      if (/Unauthorized|EAC/i.test(e.shortMessage || e.message)) throw e;
+      // No batch support: one transaction per record.
+      for (const data of calls) hash = await wallet.sendTransaction({ account, to: resolver, data });
+    }
+    show("saveOut", "Sent. Waiting for Sepolia…");
+    await pub.waitForTransactionReceipt({ hash });
+    const a = document.createElement("a"); a.href = "https://sepolia.etherscan.io/tx/" + hash; a.target = "_blank"; a.textContent = "Saved ✓ view transaction ↗";
+    $("saveOut").replaceChildren(a);
+  } catch (e) { show("saveOut", explain(e), true); }
+  $("save").disabled = false;
+};
+
+$("grant").onclick = async () => {
+  const setter = encodeFunctionData({ abi: ABI, functionName: "setText", args: ["0x", "com.nairashield.status", ""] });
+  $("grant").disabled = true; show("grantOut", "Confirm in your wallet…");
+  try {
+    await pub.simulateContract({ account, address: resolver, abi: ABI, functionName: "grantSetterRoles", args: [setter, S.ens.agent] });
+    const hash = await wallet.writeContract({ account, address: resolver, abi: ABI, functionName: "grantSetterRoles", args: [setter, S.ens.agent] });
+    show("grantOut", "Sent. Waiting for Sepolia…");
+    await pub.waitForTransactionReceipt({ hash });
+    const a = document.createElement("a"); a.href = "https://sepolia.etherscan.io/tx/" + hash; a.target = "_blank"; a.textContent = "Granted ✓ view transaction ↗";
+    $("grantOut").replaceChildren(a);
+  } catch (e) { show("grantOut", explain(e), true); }
+  $("grant").disabled = false;
+};
+
+init().catch((e) => show("saveOut", "Could not load: " + e.message, true));
+</script>
+</body>
+</html>

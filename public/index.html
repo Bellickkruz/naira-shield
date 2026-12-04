@@ -143,6 +143,14 @@
   .row b { font: 400 22px/1 var(--serif); }
   .note { font-size: 13px; color: var(--mute); margin: 14px 0 0; }
 
+  .ensid { background: var(--night-2); border-color: #16211b; color: #DDE8E1; }
+  .ensid h3 { color: #F3F6F2; } .ensid h3 em { color: var(--g); } .ensid .chead a { color: #7D9488; } .ensid .note { color: #7D9488; }
+  .ensname { font: 400 34px/1 var(--serif); color: var(--g); margin: 2px 0 12px; }
+  .erow { padding: 9px 0; border-top: 1px solid #1F2A24; font-size: 13px; }
+  .erow span { display: block; font: 500 10.5px var(--mono); color: #6C8577; letter-spacing: .04em; margin-bottom: 3px; }
+  .erow b { font-weight: 500; color: #E3ECE6; word-break: break-word; }
+  .srcbadge { display: inline-flex; gap: 6px; align-items: center; font: 500 11px var(--mono); padding: 5px 10px; border-radius: 99px; background: var(--g-soft); color: var(--g-deep); }
+  .srcbadge.warn { background: var(--amber-soft); color: var(--amber-ink); }
   footer { margin-top: 26px; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; font: 400 11.5px/1.6 var(--mono); color: var(--mute); }
   footer .fl { display: flex; gap: 16px; flex-wrap: wrap; }
   footer a { text-decoration: none; border-bottom: 1px solid var(--line); }
@@ -236,9 +244,15 @@
     </div>
     <div class="stack">
       <div class="card reveal" style="animation-delay:.34s">
-        <div class="chead"><h3>The <em>plan</em></h3></div>
+        <div class="chead"><h3>The <em>plan</em></h3><span class="srcbadge" id="planSrc">…</span></div>
         <div id="plan"></div>
-        <p class="note">The agent can't change these. Only the saver can.</p>
+        <p class="note" id="planNote">The agent can't change these. Only the saver can.</p>
+      </div>
+      <div class="card reveal ensid" style="animation-delay:.38s">
+        <div class="chead"><h3>On <em>ENS</em></h3><a id="ensApp" target="_blank" rel="noopener">ENS app ↗</a></div>
+        <div class="ensname" id="ensName">nairashield.eth</div>
+        <div id="ensRows"></div>
+        <p class="note">The plan above is read from these records before every decision. The agent may write only its status record.</p>
       </div>
     </div>
   </section>
@@ -372,6 +386,18 @@ function render() {
   const plan = $("plan"); plan.replaceChildren();
   for (const [k, v] of [["Saver", p.saver], ["Weekly budget", naira(p.weeklyBudgetNgn)], ["Most per move", naira(p.maxPerRunNgn)], ["Ask me above", naira(p.approvalAboveNgn)], ["Worst price allowed", p.maxDeviationPct + "% off market"], ["Sources must agree within", p.maxSourceGapPct + "%"], ["Slippage limit", p.slippagePct + "%"]]) {
     const r = el("div", "row"); r.append(el("span", null, k), el("b", null, v)); plan.append(r);
+  }
+
+  // where the plan came from, and the ENS identity card
+  const src = S.planInfo?.source;
+  $("planSrc").textContent = src === "ens" ? "● live from ENS" : src === "ens+defaults" ? "● partly from ENS" : "● built-in defaults";
+  $("planSrc").className = "srcbadge" + (src === "ens" ? "" : " warn");
+  const E = S.ens || {};
+  $("ensName").textContent = p.ens; $("ensApp").href = E.app || "#";
+  const er = $("ensRows"); er.replaceChildren();
+  const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "—";
+  for (const [k, v] of [["owner (saver)", short(E.owner)], ["agent key", short(E.agent)], ["agent status · com.nairashield.status", E.records?.["com.nairashield.status"] || "no buys posted yet"], ["decision log · com.nairashield.hcs-topic", E.records?.["com.nairashield.hcs-topic"] || "—"], ["agent-context (ENSIP-26)", E.records?.["agent-context"] ? E.records["agent-context"].split("\n")[0] : "not set yet"]]) {
+    const r = el("div", "erow"); r.append(el("span", null, k), el("b", null, v)); er.append(r);
   }
 
   for (const [id, key] of [["topicLink", "topic"], ["topicLink2", "topic"], ["accLink", "account"], ["poolLink", "pool"], ["ngnLink", "ngn"], ["usdcLink", "usdc"]]) $(id).href = S.links[key];
