@@ -1,0 +1,30 @@
+{
+  "name": "naira-shield",
+  "version": "1.0.0",
+  "description": "A Smart DCA savings agent on Hedera that moves naira into dollars with guardrails and an on-chain decision log",
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bellickkruz/naira-shield.git"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Bellickkruz/naira-shield/issues"
+  },
+  "homepage": "https://github.com/Bellickkruz/naira-shield#readme",
+  "dependencies": {
+    "@hashgraph/sdk": "^2.81.0",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "solc": "^0.8.28"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  }
+}
